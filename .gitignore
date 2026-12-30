@@ -1,0 +1,22 @@
+# Build output (STM32CubeIDE Debug/Release trees, 80+ MB of .o/.elf/.map)
+STM32CubeIDE/Debug/
+STM32CubeIDE/Release/
+*.o
+*.d
+*.elf
+*.bin
+*.hex
+*.map
+*.list
+*.su
+
+# Session / editor / tooling state
+.qoder/
+.cursor/
+*.launch
+*.prefs
+*.bak
+*~
+t8.log
+t8.settings
+.extSettings
