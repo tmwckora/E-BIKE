@@ -53,6 +53,7 @@ extern "C" {
 /* USER CODE BEGIN Includes */
 #include "mc_protection.h"
 #include "sensor.h"
+#include "power_save.h"
 
 /* USER CODE END Includes */
 
@@ -78,6 +79,9 @@ void Error_Handler(void);
 
 /* Set by SysTick_Handler once per millisecond, cleared by the main loop */
 extern volatile uint8_t g_1msFlag;
+
+/* Defined in main.c; also re-run by power_save.c after leaving STOP1 */
+void SystemClock_Config(void);
 
 /* USER CODE END EFP */
 
@@ -114,6 +118,9 @@ extern volatile uint8_t g_1msFlag;
 #define PS_SDO_GPIO_Port GPIOC
 #define PS_SCK_Pin LL_GPIO_PIN_7
 #define PS_SCK_GPIO_Port GPIOC
+/* CAN 收發器靜默控制：0 = 正常收發，1 = 靜默 */
+#define CAN_Silent_Pin LL_GPIO_PIN_13
+#define CAN_Silent_GPIO_Port GPIOC
 #define M1_PWM_WH_Pin LL_GPIO_PIN_10
 #define M1_PWM_WH_GPIO_Port GPIOA
 #define ENCODER_B_Pin LL_GPIO_PIN_0

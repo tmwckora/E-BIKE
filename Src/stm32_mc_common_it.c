@@ -63,7 +63,10 @@ void SysTick_Handler(void);
 void USART3_4_5_6_LPUART1_IRQHandler(void)
 {
   /* USER CODE BEGIN USART3_4_5_6_LPUART1_IRQHandler 0 */
-
+  /* Any USART3 interrupt (including the IDLE interrupt armed right before
+     sleep) means the link is alive again: restart the still timer and leave
+     Sleep. */
+  PowerSave_UartActivityIsr();
   /* USER CODE END USART3_4_5_6_LPUART1_IRQHandler 0 */
   uint32_t flags;
   uint32_t activeIdleFlag;

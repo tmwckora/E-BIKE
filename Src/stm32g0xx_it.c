@@ -23,6 +23,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "encoder.h"
+#include "wheel_speed.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -139,6 +140,9 @@ void EXTI0_1_IRQHandler(void)
     if (hit != 0U)
     {
       Encoder_IrqHandler();
+      /* Any quadrature edge also counts as "not standing still" and wakes
+         the MCU out of Sleep. */
+      PowerSave_EncoderIsr();
     }
   }
 
@@ -168,7 +172,11 @@ void EXTI0_1_IRQHandler(void)
 void EXTI2_3_IRQHandler(void)
 {
   /* USER CODE BEGIN EXTI2_3_IRQn 0 */
-
+  /* PB2 = QMA6100P INT1 (any-motion). The handler clears the EXTI flag itself,
+     so the generated code below becomes a no-op. Also used as a Sleep
+     wake-up source, therefore the flag must be cleared before re-arming. */
+  SENSOR_EXTI2_3_IRQHandler();
+  PowerSave_AccelMotionIsr();
   /* USER CODE END EXTI2_3_IRQn 0 */
   if (LL_EXTI_IsActiveRisingFlag_0_31(LL_EXTI_LINE_2) != RESET)
   {
@@ -194,7 +202,10 @@ void EXTI4_15_IRQHandler(void)
   {
     LL_EXTI_ClearRisingFlag_0_31(LL_EXTI_LINE_12);
     /* USER CODE BEGIN LL_EXTI_LINE_12_RISING */
-
+    WheelSpeed_IrqHandler();
+    /* Any wheel pulse also counts as "not standing still" and wakes the MCU
+       out of Sleep. */
+    PowerSave_WheelPulseIsr();
     /* USER CODE END LL_EXTI_LINE_12_RISING */
   }
   /* USER CODE BEGIN EXTI4_15_IRQn 1 */
@@ -244,5 +255,28 @@ void TIM17_FDCAN_IT1_IRQHandler(void)
 }
 
 /* USER CODE BEGIN 1 */
+
+/**
+  * @brief This function handles I2C2 and I2C3 interrupts.
+  */
+void I2C2_3_IRQHandler(void)
+{
+  SENSOR_I2C2_3_IRQHandler();
+}
+
+/**
+  * @brief This function handles RTC wake-up timer through the EXTI line 19.
+  *        In Sleep this is only used to periodically reload the IWDG; it is
+  *        not treated as a real wake-up event by power_save.c.
+  */
+void RTC_TAMP_IRQHandler(void)
+{
+  if (LL_RTC_IsActiveFlag_WUT(RTC) != 0U)
+  {
+    LL_RTC_ClearFlag_WUT(RTC);
+  }
+  LL_EXTI_ClearRisingFlag_0_31(LL_EXTI_LINE_19);
+  PowerSave_RtcWakeupIsr();
+}
 
 /* USER CODE END 1 */

@@ -25,6 +25,7 @@
 #include "mc_app_hooks.h"
 #include "mc_config.h"
 #include "mc_protection.h"
+#include "can_motor.h"
 
 /** @addtogroup MCSDK
   * @{
@@ -75,6 +76,10 @@ __weak void MC_APP_PostMediumFrequencyHook_M1(void)
    */
 
 /* USER SECTION BEGIN PostMediumFrequencyHookM1 */
+  /* Execute the CAN motor commands (start / stop / speed ramp / fault ack)
+     from the same execution context as the state machine. */
+  CanMotor_MediumFrequencyTask();
+
   /* Once the phase current offsets are calibrated, program the hardware
      overcurrent comparator threshold relative to the measured zero-current bias. */
   static uint32_t lastOffset = 0U;
